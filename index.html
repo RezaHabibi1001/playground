@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Client | Pro Edition</title>
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.5rem;
+            --space-6: 2rem;
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+
+            --font-body: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --color-bg: #09090b;
+            --color-surface: #121214;
+            --color-surface-raised: #18181b;
+            --color-surface-hover: #27272a;
+            --color-border: #27272a;
+            --color-border-hover: #3f3f46;
+
+            --color-text: #fafafa;
+            --color-text-muted: #a1a1aa;
+            --color-text-faint: #52525b;
+
+            --color-primary: #3b82f6;
+            --color-primary-hover: #2563eb;
+            --color-primary-glow: rgba(59, 130, 246, 0.2);
+
+            --method-get: #3b82f6;
+            --method-post: #10b981;
+            --method-put: #f59e0b;
+            --method-patch: #8b5cf6;
+            --method-delete: #ef4444;
+
+            /* Syntax Highlighting */
+            --syntax-key: #7dd3fc;
+            --syntax-string: #a7f3d0;
+            --syntax-number: #fdba74;
+            --syntax-boolean: #f472b6;
+            --syntax-null: #fb7185;
+        }
+
+        [data-theme="light"] {
+            --color-bg: #fafafa;
+            --color-surface: #ffffff;
+            --color-surface-raised: #f4f4f5;
+            --color-surface-hover: #e4e4e7;
+            --color-border: #e4e4e7;
+            --color-border-hover: #d4d4d8;
+
+            --color-text: #09090b;
+            --color-text-muted: #52525b;
+            --color-text-faint: #a1a1aa;
+
+            --color-primary: #2563eb;
+            --color-primary-hover: #1d4ed8;
+            --color-primary-glow: rgba(37, 99, 235, 0.15);
+
+            --method-get: #2563eb;
+            --method-post: #059669;
+            --method-put: #d97706;
+            --method-patch: #7c3aed;
+            --method-delete: #dc2626;
+
+            /* Syntax Highlighting */
+            --syntax-key: #0284c7;
+            --syntax-string: #059669;
+            --syntax-number: #d97706;
+            --syntax-boolean: #c026d3;
+            --syntax-null: #e11d48;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            display: flex;
+            justify-content: center;
+            padding: var(--space-4);
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-border-hover);
+        }
+
+        .app-layout {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+            height: 100%;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: 1.125rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand svg {
+            color: var(--color-primary);
+        }
+
+        .theme-toggle {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            padding: var(--space-2);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: all var(--transition);
+        }
+
+        .theme-toggle:hover {
+            color: var(--color-text);
+            border-color: var(--color-border-hover);
+        }
+
+        /* Unified Request Bar */
+        .request-bar {
+            display: flex;
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .request-bar:focus-within {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-glow);
+        }
+
+        .request-bar>* {
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .method-select {
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 var(--space-4);
+            width: 110px;
+            border-right: 1px solid var(--color-border);
+            appearance: none;
+            color: var(--method-color, var(--color-text));
+        }
+
+        .url-input {
+            flex: 1;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            padding: var(--space-3) var(--space-4);
+            color: var(--color-text);
+        }
+
+        .url-input::placeholder {
+            color: var(--color-text-faint);
+        }
+
+        .btn-send {
+            background: var(--color-primary);
+            color: white;
+            font-weight: 600;
+            padding: 0 var(--space-6);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+
+        .btn-send:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-send:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Main Workspace Grid */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+            flex: 1;
+            min-height: 0;
+            /* Important for scrollable children */
+        }
+
+        .panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: var(--color-surface-raised);
+            padding: var(--space-2) var(--space-4);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            cursor: pointer;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-weight: 500;
+            transition: all var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text);
+            border-color: var(--color-border-hover);
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Left Pane: Config */
+        .config-pane {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        /* Code Editor Area */
+        .editor-wrapper {
+            position: relative;
+            flex: 1;
+            min-height: 200px;
+        }
+
+        textarea.code-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            resize: none;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            padding: var(--space-3) var(--space-4);
+            border: none;
+            background: transparent;
+            color: var(--color-text);
+            outline: none;
+            tab-size: 2;
+        }
+
+        /* Headers Builder */
+        .headers-builder {
+            padding: var(--space-3) var(--space-4);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .header-row {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .header-row input {
+            flex: 1;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--color-border);
+            background: var(--color-surface-raised);
+            color: var(--color-text);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        .header-row input:focus {
+            border-color: var(--color-primary);
+        }
+
+        /* Right Pane: Response */
+        .response-pane {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .meta-tags {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .meta-tag {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .meta-tag.status-2xx {
+            color: var(--method-post);
+            border-color: var(--method-post);
+            background: color-mix(in srgb, var(--method-post) 10%, transparent);
+        }
+
+        .meta-tag.status-3xx {
+            color: var(--method-put);
+            border-color: var(--method-put);
+            background: color-mix(in srgb, var(--method-put) 10%, transparent);
+        }
+
+        .meta-tag.status-4xx,
+        .meta-tag.status-5xx {
+            color: var(--method-delete);
+            border-color: var(--method-delete);
+            background: color-mix(in srgb, var(--method-delete) 10%, transparent);
+        }
+
+        .response-content {
+            margin: 0;
+            padding: var(--space-3) var(--space-4);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: var(--color-text);
+        }
+
+        .empty-state {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            font-size: 0.9rem;
+            gap: var(--space-2);
+        }
+
+        .empty-state svg {
+            opacity: 0.5;
+            margin-bottom: var(--space-2);
+        }
+
+        /* Syntax Highlighting Classes */
+        .json-key {
+            color: var(--syntax-key);
+        }
+
+        .json-string {
+            color: var(--syntax-string);
+        }
+
+        .json-number {
+            color: var(--syntax-number);
+        }
+
+        .json-boolean {
+            color: var(--syntax-boolean);
+        }
+
+        .json-null {
+            color: var(--syntax-null);
+        }
+
+        @media (max-width: 900px) {
+            body {
+                height: auto;
+                overflow: auto;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .app-layout {
+                height: auto;
+            }
+
+            .response-pane {
+                min-height: 500px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .request-bar {
+                flex-direction: column;
+            }
+
+            .method-select {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+                padding: var(--space-3);
+            }
+
+            .btn-send {
+                padding: var(--space-3);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-layout">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                API Client
+            </div>
+            <button class="theme-toggle" id="themeBtn" aria-label="Toggle Theme">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3A7 7 0 0 0 21 12.79Z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Request Bar -->
+        <div class="request-bar">
+            <select id="method" class="method-select" style="--method-color: var(--method-get)">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+            </select>
+            <input type="url" id="url" class="url-input" placeholder="https://api.example.com/v1/users"
+                autocomplete="off" spellcheck="false" />
+            <button id="sendBtn" class="btn-send">Send</button>
+        </div>
+
+        <!-- Workspace -->
+        <div class="workspace">
+
+            <!-- Left Column: Configuration -->
+            <div class="config-pane">
+
+                <!-- Headers -->
+                <div class="panel" style="flex: 0 0 auto;">
+                    <div class="panel-header">
+                        <span>Headers</span>
+                        <div class="panel-actions">
+                            <button class="btn-icon" id="addHeaderBtn">+ Add Header</button>
+                        </div>
+                    </div>
+                    <div class="headers-builder" id="headersContainer">
+                        <div class="header-row">
+                            <input type="text" placeholder="Header (e.g. Authorization)" class="hdr-key"
+                                value="Content-Type" />
+                            <input type="text" placeholder="Value" class="hdr-val" value="application/json" />
+                            <button class="btn-icon remove-hdr" style="border:none; padding: 0 8px;">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Body -->
+                <div class="panel" style="flex: 1;">
+                    <div class="panel-header">
+                        <span>Request Body (JSON)</span>
+                        <div class="panel-actions">
+                            <button class="btn-icon" id="formatBodyBtn">Format</button>
+                            <button class="btn-icon" id="clearBodyBtn">Clear</button>
+                        </div>
+                    </div>
+                    <div class="panel-body editor-wrapper">
+                        <textarea id="reqBody" class="code-input" placeholder='{\n  "key": "value"\n}'
+                            spellcheck="false"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Response -->
+            <div class="panel response-pane">
+                <div class="panel-header">
+                    <span>Response</span>
+                    <div class="meta-tags" id="responseMeta">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <pre id="responseBody" class="response-content"><div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            Ready to send request
+          </div></pre>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Theme Management ---
+        const themeBtn = document.getElementById('themeBtn');
+        const html = document.documentElement;
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            html.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        // --- Method Color Logic ---
+        const methodSelect = document.getElementById('method');
+        const methodColors = {
+            GET: 'var(--method-get)', POST: 'var(--method-post)',
+            PUT: 'var(--method-put)', PATCH: 'var(--method-patch)', DELETE: 'var(--method-delete)'
+        };
+        methodSelect.addEventListener('change', (e) => {
+            methodSelect.style.setProperty('--method-color', methodColors[e.target.value]);
+        });
+
+        // --- Headers Builder ---
+        const headersContainer = document.getElementById('headersContainer');
+        const addHeaderBtn = document.getElementById('addHeaderBtn');
+
+        function createHeaderRow(key = '', val = '') {
+            const row = document.createElement('div');
+            row.className = 'header-row';
+            row.innerHTML = `
+        <input type="text" placeholder="Header Key" class="hdr-key" value="${key}" />
+        <input type="text" placeholder="Value" class="hdr-val" value="${val}" />
+        <button class="btn-icon remove-hdr" style="border:none; padding: 0 8px;">✕</button>
+      `;
+            row.querySelector('.remove-hdr').addEventListener('click', () => row.remove());
+            return row;
+        }
+
+        addHeaderBtn.addEventListener('click', () => headersContainer.appendChild(createHeaderRow()));
+        document.querySelectorAll('.remove-hdr').forEach(btn => {
+            btn.addEventListener('click', (e) => e.target.closest('.header-row').remove());
+        });
+
+        // --- Request Body Management ---
+        const bodyEl = document.getElementById('reqBody');
+        document.getElementById('clearBodyBtn').addEventListener('click', () => bodyEl.value = '');
+        document.getElementById('formatBodyBtn').addEventListener('click', () => {
+            try {
+                if (!bodyEl.value.trim()) return;
+                const parsed = JSON.parse(bodyEl.value);
+                bodyEl.value = JSON.stringify(parsed, null, 2);
+            } catch (e) {
+                alert('Invalid JSON. Please fix syntax errors before formatting.');
+            }
+        });
+
+        // Handle Tab key in textarea
+        bodyEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + "  " + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 2;
+            }
+        });
+
+        // --- JSON Syntax Highlighter ---
+        function syntaxHighlight(jsonStr) {
+            jsonStr = jsonStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return jsonStr.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        // --- Request Execution ---
+        const sendBtn = document.getElementById('sendBtn');
+        const responseBody = document.getElementById('responseBody');
+        const responseMeta = document.getElementById('responseMeta');
+
+        function getStatusClass(status) {
+            if (status >= 200 && status < 300) return 'status-2xx';
+            if (status >= 300 && status < 400) return 'status-3xx';
+            return 'status-4xx';
+        }
+
+        sendBtn.addEventListener('click', async () => {
+            const url = document.getElementById('url').value.trim();
+            const method = methodSelect.value;
+            const rawBody = bodyEl.value.trim();
+
+            if (!url) {
+                document.getElementById('url').focus();
+                return;
+            }
+
+            // Collect Headers
+            const headers = {};
+            document.querySelectorAll('.header-row').forEach(row => {
+                const key = row.querySelector('.hdr-key').value.trim();
+                const val = row.querySelector('.hdr-val').value.trim();
+                if (key) headers[key] = val;
+            });
+
+            const options = { method, headers };
+            if (['POST', 'PUT', 'PATCH'].includes(method) && rawBody) options.body = rawBody;
+
+            // UI Loading State
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            responseBody.innerHTML = '<div class="empty-state">Sending request...</div>';
+            responseMeta.innerHTML = '';
+
+            const startTime = performance.now();
+
+            try {
+                const response = await fetch(url, options);
+                const endTime = performance.now();
+                const timeTaken = Math.round(endTime - startTime);
+
+                const resText = await response.text();
+                let formattedHTML = resText;
+
+                // Try parsing and highlighting JSON
+                try {
+                    const parsed = JSON.parse(resText);
+                    const prettyJson = JSON.stringify(parsed, null, 2);
+                    formattedHTML = syntaxHighlight(prettyJson);
+                } catch (e) {
+                    // If not JSON, escape HTML to prevent rendering issues
+                    formattedHTML = resText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                }
+
+                const sizeKb = (new Blob([resText]).size / 1024).toFixed(2);
+
+                // Update Response UI
+                responseBody.innerHTML = formattedHTML || '<span style="color:var(--color-text-muted)">204 No Content / Empty Response</span>';
+                responseMeta.innerHTML = `
+          <div class="meta-tag ${getStatusClass(response.status)}">
+            <div style="width:6px;height:6px;border-radius:50%;background:currentColor"></div>
+            ${response.status} ${response.statusText}
+          </div>
+          <div class="meta-tag">${timeTaken} ms</div>
+          <div class="meta-tag">${sizeKb} KB</div>
+        `;
+            } catch (error) {
+                const endTime = performance.now();
+                responseBody.innerHTML = `<span style="color:var(--method-delete)">Error: ${error.message}</span>\n\n<span style="color:var(--color-text-muted)">Note: If the endpoint works in tools like Postman but fails here, it is likely due to strict CORS policies on the target server preventing browser-based requests.</span>`;
+                responseMeta.innerHTML = `
+          <div class="meta-tag status-5xx">
+             <div style="width:6px;height:6px;border-radius:50%;background:currentColor"></div>
+             Network Error
+          </div>
+          <div class="meta-tag">${Math.round(endTime - startTime)} ms</div>
+        `;
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send';
+            }
+        });
+    </script>
+</body>
+
+</html>
